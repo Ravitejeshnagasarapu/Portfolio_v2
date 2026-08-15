@@ -26,13 +26,13 @@ The site itself doubles as a demonstration of frontend engineering ability respo
 
 ## Highlights
 
-- 🎯 **Zero dependencies at runtime** - plain HTML/CSS/JS, no React/Vue/build tooling required to run or deploy
-- ⚡ **Performance first architecture** - resource preloading, deferred scripts, WebP images, and layout shift prevention
-- 🌗 **System aware theming** - detects OS light/dark preference and persists the user's choice
-- ♿ **Accessibility-conscious** - semantic HTML5, ARIA attributes, logical heading hierarchy, keyboard friendly modals
-- 📄 **In browser PDF viewer** - resume and certificates open in a custom PDF.js viewer with zoom and page navigation, not a raw file download
-- ✉️ **Working contact form** - EmailJS integration, no backend server required
-- 📱 **Fully responsive** - tuned across 26+ breakpoints for desktop, tablet, and mobile
+- **Zero dependencies at runtime** - plain HTML/CSS/JS, no React/Vue/build tooling required to run or deploy
+- **Performance first architecture** - resource preloading, deferred scripts, WebP images, and layout shift prevention
+- **System aware theming** - detects OS light/dark preference and persists the user's choice
+- **Accessibility-conscious** - semantic HTML5, ARIA attributes, logical heading hierarchy, keyboard friendly modals
+- **In browser PDF viewer** - resume and certificates open in a custom PDF.js viewer with zoom and page navigation, not a raw file download
+- **Working contact form** - EmailJS integration, no backend server required
+- **Fully responsive** - tuned across 26+ breakpoints for desktop, tablet, and mobile
 
 ---
 
@@ -43,10 +43,8 @@ The site itself doubles as a demonstration of frontend engineering ability respo
 | **Markup** | HTML5 (semantic structure, ARIA) |
 | **Styling** | CSS3 custom properties (design tokens), Flexbox/Grid, `backdrop filter` glassmorphism, keyframe animations |
 | **Behavior** | Vanilla JavaScript (ES6+), modular `init*()` architecture |
-| **Document Viewer** | [PDF.js](https://mozilla.github.io/pdf.js/) - custom built resume & certificate viewer with zoom/page controls |
-| **Contact** | [EmailJS](https://www.emailjs.com/) - serverless contact form delivery |
 | **Icons / Type** | Font Awesome, Devicon, Google Fonts (Inter, Poppins) |
-| **Hosting** | Static hosting GitHub Pages / Netlify / Vercel |
+| **Hosting** | Static hosting GitHub Pages
 
 ---
 
@@ -266,11 +264,11 @@ Worked on an **LLM-powered interactive programming environment** for AI-assisted
 | **Languages** | Java, Python, JavaScript, C, C++ |
 | **Backend** | FastAPI, Flask, Node.js, Express.js, REST APIs |
 | **Databases** | MySQL, SQLite, SQL |
-| **AI / ML** | PyTorch, Transformers, LoRA / PEFT, Computer Vision, Reinforcement Learning |
+| **AI / ML** | PyTorch, Transformers, LoRA / PEFT, Reinforcement Learning |
 | **Frontend** | HTML5, CSS3, JavaScript, Responsive Design |
 | **Networking** | TCP/IP, UDP, Socket Programming, WebSockets, Server-Sent Events |
 | **Systems** | Multithreading, Concurrency, Process Management, Java NIO |
-| **Tools** | Git, GitHub, Maven, Gradle, Uvicorn |
+| **Tools** | Git, GitHub |
 | **Core CS** | OOP, Data Structures, Algorithms, DBMS, Computer Networks, Compiler Design |
 | **Security** | HMAC-SHA256, AES-256-GCM, Authentication, Replay Protection |
 
@@ -280,15 +278,15 @@ Worked on an **LLM-powered interactive programming environment** for AI-assisted
 
 ```text
 Portfolio_v2/
-├── README.md
-├── index.html
-├── style.css
-├── script.js
-├── src/
-│   ├── images/
-│   ├── Certificates/
-│   └── Nagasarapu_Ravi_Tejesh_Backend_Resume.pdf
-└── test/
+|-- README.md
+|-- index.html
+|-- style.css
+|-- script.js
+|-- src/
+│   |-- images/
+│   |-- Certificates/
+│   |-- Nagasarapu_Ravi_Tejesh_Backend_Resume.pdf
+|-- test/
 ```
 
 ---
@@ -304,7 +302,7 @@ git clone https://github.com/Ravitejeshnagasarapu/Portfolio_v2.git
 # 2. Move into the project directory
 cd Portfolio_v2
 
-# 3. Serve it locally (any static server works)
+# 3. Serve it locally
 python -m http.server 8000
 ```
 
@@ -317,8 +315,6 @@ Then open **http://localhost:8000** in your browser or simply open `index.html` 
 This is a static site and deploys cleanly to any static host:
 
 - GitHub Pages
-- Netlify
-- Vercel
 - Any static hosting provider
 
 ---
@@ -335,10 +331,10 @@ Certifications and virtual experience programs featured on the site include:
 
 | | |
 |---|---|
-| 💼 **LinkedIn** | [linkedin.com/in/ravitejeshnagasarapu](https://linkedin.com/in/ravitejeshnagasarapu) |
-| 🐙 **GitHub** | [github.com/Ravitejeshnagasarapu](https://github.com/Ravitejeshnagasarapu) |
-| ✉️ **Email** | [ravitejeshnagasarapu@gmail.com](mailto:ravitejeshnagasarapu@gmail.com) |
-| 📄 **Resume** | [Download PDF](./src/Nagasarapu_Ravi_Tejesh_Backend_Resume.pdf) |
+| **LinkedIn** | [linkedin.com/in/ravitejeshnagasarapu](https://linkedin.com/in/ravitejeshnagasarapu) |
+| **GitHub** | [github.com/Ravitejeshnagasarapu](https://github.com/Ravitejeshnagasarapu) |
+| **Email** | [ravitejeshnagasarapu@gmail.com](mailto:ravitejeshnagasarapu@gmail.com) |
+| **Resume** | [Download PDF](./src/Nagasarapu_Ravi_Tejesh_Backend_Resume.pdf) |
 
 Open to **Software Engineer**, **Backend Developer**, **Java Developer**, **SDE**, **Full-Stack Developer**, and **entry-level AI/ML Engineer** roles.
 
