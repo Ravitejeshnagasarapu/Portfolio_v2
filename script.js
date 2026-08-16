@@ -1,6 +1,10 @@
 /* Initialization */
 initLoader();
 
+emailjs.init({
+  publicKey: "mMZFONIDdi84BklTT",
+});
+
 document.addEventListener("DOMContentLoaded", () => {
   initGreeting();
   initTheme();
@@ -131,7 +135,7 @@ function initLoader() {
     const displayProgress = Math.min(100, Math.floor(currentProgress));
 
     if (loaderBarFill) {
-      loaderBarFill.style.width = `${currentProgress}%`;
+      loaderBarFill.style.transform = `scaleX(${currentProgress / 100})`;
     }
 
     if (loaderPercentage) {
@@ -412,7 +416,7 @@ function initNavbar() {
     if (updateHash && window.location.hash !== `#${sectionId}`) {
       try {
         history.replaceState(null, "", `#${sectionId}`);
-      } catch (e) {}
+      } catch (e) { }
     }
   }
 
@@ -422,51 +426,41 @@ function initNavbar() {
     ),
   );
 
+  let sectionPositions = [];
+
+  function cacheSectionPositions() {
+    sectionPositions = navSections.map(sec => ({
+      id: sec.id,
+      top: sec.offsetTop,
+      bottom: sec.offsetTop + sec.offsetHeight
+    }));
+  }
+
+  // Call once and on resize
+  cacheSectionPositions();
+  window.addEventListener("resize", cacheSectionPositions, { passive: true });
+
   function getBestActiveSectionId() {
-    if (navSections.length === 0) return "home";
+    if (sectionPositions.length === 0) return "home";
 
     const currentScroll = getScrollPos();
     const navHeight = navbar ? navbar.offsetHeight : 70;
-    const focalPoint = navHeight + 30;
+    const focalPoint = currentScroll + navHeight + 30;
 
-    // 1. Top of page check
-    if (currentScroll <= 60) {
-      return "home";
-    }
+    if (currentScroll <= 60) return "home";
 
-    // 2. Bottom of page check
-    const docHeight = Math.max(
-      document.documentElement.scrollHeight || 0,
-      document.body.scrollHeight || 0,
-    );
-    const winHeight =
-      window.innerHeight || document.documentElement.clientHeight || 1;
+    const docHeight = Math.max(document.documentElement.scrollHeight || 0, document.body.scrollHeight || 0);
+    const winHeight = window.innerHeight || document.documentElement.clientHeight || 1;
 
-    if (currentScroll + winHeight >= docHeight - 60) {
-      return "contact";
-    }
+    if (currentScroll + winHeight >= docHeight - 60) return "contact";
 
-    // 3. Find section that encompasses focalPoint or is closest to it
-    let bestId = null;
-    let minDistance = Infinity;
-
-    for (let i = 0; i < navSections.length; i++) {
-      const sec = navSections[i];
-      const rect = sec.getBoundingClientRect();
-
-      // If focalPoint is inside this section
-      if (rect.top <= focalPoint && rect.bottom > focalPoint) {
+    for (let i = 0; i < sectionPositions.length; i++) {
+      const sec = sectionPositions[i];
+      if (focalPoint >= sec.top && focalPoint < sec.bottom) {
         return sec.id;
       }
-
-      const dist = Math.abs(rect.top - focalPoint);
-      if (dist < minDistance) {
-        minDistance = dist;
-        bestId = sec.id;
-      }
     }
-
-    return bestId || "home";
+    return "home";
   }
 
   function detectActiveSection() {
@@ -615,6 +609,17 @@ function initNavbar() {
     });
   }
 
+  // Navbar Resume Download buttons
+  const desktopResumeBtn = document.getElementById("desktopResumeBtn");
+  if (desktopResumeBtn) {
+    desktopResumeBtn.addEventListener("click", handleResumeDownload);
+  }
+
+  const mobileResumeBtn = document.getElementById("mobileResumeBtn");
+  if (mobileResumeBtn) {
+    mobileResumeBtn.addEventListener("click", handleResumeDownload);
+  }
+
   const contactBtn = document.getElementById("contactBtn");
   if (contactBtn) {
     contactBtn.addEventListener("click", (e) => {
@@ -632,7 +637,9 @@ function initNavbar() {
   }
 
   const downloadBtn = document.getElementById("downloadBtn");
-  if (downloadBtn) downloadBtn.addEventListener("click", handleResumeDownload);
+  if (downloadBtn) {
+    downloadBtn.addEventListener("click", handleResumeDownload);
+  }
 
   function handleInitialHash() {
     const hash = window.location.hash.replace("#", "");
@@ -1265,7 +1272,7 @@ function initScrollReveal() {
   const mainContainer = document.querySelector(".main-container");
   const scrollRoot =
     mainContainer &&
-    window.getComputedStyle(mainContainer).overflowY !== "visible"
+      window.getComputedStyle(mainContainer).overflowY !== "visible"
       ? mainContainer
       : null;
 
@@ -2145,9 +2152,73 @@ function createRippleEffect(e, card) {
   }, 600);
 }
 
-if (typeof pdfjsLib !== "undefined") {
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+let pdfJsLoadPromise = null;
+
+function loadPdfJs() {
+  if (typeof pdfjsLib !== "undefined") {
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+    return Promise.resolve(pdfjsLib);
+  }
+
+  if (pdfJsLoadPromise) {
+    return pdfJsLoadPromise;
+  }
+
+  pdfJsLoadPromise = new Promise((resolve, reject) => {
+    const existingScript = document.querySelector(
+      'script[data-pdfjs-loader="true"]'
+    );
+
+    if (existingScript) {
+      existingScript.addEventListener("load", () => {
+        if (typeof pdfjsLib === "undefined") {
+          reject(new Error("PDF.js loaded but pdfjsLib is unavailable."));
+          return;
+        }
+
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+        resolve(pdfjsLib);
+      });
+
+      existingScript.addEventListener("error", () => {
+        reject(new Error("Failed to load PDF.js."));
+      });
+
+      return;
+    }
+
+    const script = document.createElement("script");
+
+    script.src =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+
+    script.async = true;
+    script.dataset.pdfjsLoader = "true";
+
+    script.onload = () => {
+      if (typeof pdfjsLib === "undefined") {
+        reject(new Error("PDF.js loaded but pdfjsLib is unavailable."));
+        return;
+      }
+
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+      resolve(pdfjsLib);
+    };
+
+    script.onerror = () => {
+      reject(new Error("Failed to load PDF.js."));
+    };
+
+    document.head.appendChild(script);
+  });
+
+  return pdfJsLoadPromise;
 }
 
 let currentPdfRenderSeq = 0;
@@ -2774,7 +2845,11 @@ async function renderPdfInModal(pdfPath) {
   }
 
   try {
-    if (typeof pdfjsLib === "undefined") {
+    let pdfJs;
+    try {
+      pdfJs = await loadPdfJs();
+    } catch (pdfJsError) {
+      console.warn("PDF.js failed to load. Using iframe fallback:", pdfJsError);
       renderIframeViewer(cleanUrl);
       return;
     }
@@ -2790,18 +2865,18 @@ async function renderPdfInModal(pdfPath) {
     }
 
     const loadingTask = pdfData
-      ? pdfjsLib.getDocument({
-          data: pdfData,
-          cMapUrl:
-            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/",
-          cMapPacked: true,
-        })
-      : pdfjsLib.getDocument({
-          url: cleanUrl,
-          cMapUrl:
-            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/",
-          cMapPacked: true,
-        });
+      ? pdfJs.getDocument({
+        data: pdfData,
+        cMapUrl:
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/",
+        cMapPacked: true,
+      })
+      : pdfJs.getDocument({
+        url: cleanUrl,
+        cMapUrl:
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/",
+        cMapPacked: true,
+      });
 
     const pdf = await loadingTask.promise;
 
@@ -3112,8 +3187,8 @@ function initHeroClickFeedback() {
 const projectsData = [
   {
     id: "vidforge",
-    title: "VidForge - Java-Powered YouTube Media Downloader",
-    category: "Backend / Java",
+    title: "VidForge - Java Powered YouTube Media Downloader",
+    category: "Backend",
     description:
       "Java-based YouTube media downloader with yt-dlp and FFmpeg integration, download session management, live progress updates through Server-Sent Events, retry handling, cancellation, and a browser-based interface.",
     extendedDescription:
@@ -3145,7 +3220,7 @@ const projectsData = [
   {
     id: "nl-to-sql-compiler",
     title: "Natural Language to SQL Compiler",
-    category: "Backend & Full-Stack",
+    category: "Backend",
     description:
       "Full-stack compiler application that translates Controlled English queries into executable SQL through lexical, syntax, semantic, and code-generation stages using FastAPI and SQLite.",
     extendedDescription:
@@ -3183,7 +3258,7 @@ const projectsData = [
   {
     id: "siotda-auth",
     title: "SIOTDA - Secure IoT Device Authentication",
-    category: "Backend & Security",
+    category: "Backend",
     description:
       "Full-stack IoT security system implementing HMAC-SHA256 challenge-response authentication, AES-256-GCM encrypted messaging, nonce-based replay protection, REST APIs, WebSocket communication, and attack simulation.",
     extendedDescription:
@@ -3220,7 +3295,7 @@ const projectsData = [
   {
     id: "connectsphere-video-conf",
     title: "ConnectSphere - Multi-User LAN Video Conferencing System",
-    category: "Networking & Software Engineering",
+    category: "Backend",
     description:
       "Real-time multi-user LAN video conferencing system built from scratch using Python socket programming, TCP/UDP communication, multithreading, real-time media streaming, screen sharing, chat, and file transfer.",
     extendedDescription:
@@ -3257,7 +3332,7 @@ const projectsData = [
   {
     id: "farmers-market",
     title: "Farmers Market - Full-Stack E-Commerce Platform",
-    category: "Full-Stack Development",
+    category: "Full-Stack",
     description:
       "Full-stack e-commerce platform connecting farmers and customers with authentication, product management, MySQL persistence, shopping cart, checkout, transaction history, and REST APIs.",
     extendedDescription:
@@ -3294,7 +3369,7 @@ const projectsData = [
   {
     id: "adaptive-traffic-control",
     title: "Adaptive Traffic Signal Control Using Reinforcement Learning",
-    category: "AI & Software Engineering",
+    category: "AI & Automation",
     description:
       "Reinforcement Learning-based traffic signal control system using Q-Learning and SARSA with a 128-state MDP, dynamic signal scheduling, WebSocket communication, and performance analytics.",
     extendedDescription:
@@ -3332,7 +3407,7 @@ const projectsData = [
   {
     id: "bone-age-assessment",
     title: "Automated Bone Age Prediction from Hand Radiographs",
-    category: "AI & Machine Learning",
+    category: "AI & Automation",
     description:
       "Deep learning pipeline using a pretrained ResNet-18 model and the RSNA Pediatric Bone Age Dataset to predict pediatric bone age from hand radiographs.",
     extendedDescription:
@@ -3368,7 +3443,7 @@ const projectsData = [
   {
     id: "multimodal-brain-tumor-segmentation",
     title: "Multimodal Brain Tumor Segmentation Using Vision Language Models",
-    category: "AI & Machine Learning",
+    category: "AI & Automation",
     description:
       "Multimodal medical image segmentation framework combining FLAIR MRI scans and radiology-style text using CLIP-based embeddings, cross-attention fusion, and a UNet-style segmentation decoder.",
     extendedDescription:
@@ -3404,13 +3479,13 @@ const projectsData = [
 
   {
     id: "portfolio-website",
-    title: "Personal Portfolio Website",
+    title: "Personal Portfolio",
     category: "Web Development",
     description:
       "High-performance responsive portfolio website built with vanilla HTML, CSS, and JavaScript, featuring responsive design, theme switching, project filtering, animations, and performance-focused frontend engineering.",
     extendedDescription:
       "Designed and developed a responsive personal portfolio website using vanilla HTML, CSS, and JavaScript with a performance-first architecture. The site includes a glassmorphism-based interface, responsive layouts for desktop, tablet, and mobile devices, system-aware dark/light theme switching with localStorage persistence, dynamic project filtering, smooth scroll interactions, and EmailJS-powered contact functionality. Frontend performance was optimized through critical-rendering-path improvements, WebP assets, responsive image sizing, deferred JavaScript, CSS optimizations, content-visibility, and layout-shift prevention, achieving a reported Lighthouse Performance score of 97/100 on desktop and 92+ on mobile.",
-    image: "src/images/preview.webp",
+    image: "src/images/Portfolio_v1.webp",
     techIcons: [
       "fa-brands fa-html5",
       "fa-brands fa-css3-alt",
@@ -3433,6 +3508,44 @@ const projectsData = [
       "Responsive UI Engineering: Designed a single frontend experience that adapts across desktop, tablet, and mobile layouts without relying on a frontend framework.",
       "Theme and Interaction System: Implemented system-aware dark/light theme switching with localStorage persistence, project filtering, smooth scrolling, and interactive UI behavior using vanilla JavaScript.",
       "Accessibility: Used semantic HTML5 structure, logical heading hierarchy, and accessible color contrast to improve usability and screen-reader compatibility.",
+    ],
+  },
+  {
+    id: "portfolio-v2",
+    title: "Personal Portfolio_v2",
+    category: "Web Development",
+    description:
+      "Premium high-performance personal portfolio website built with vanilla HTML, CSS, and JavaScript, featuring a modern glassmorphism interface, responsive design, advanced animations, theme switching, dynamic project filtering, interactive sections, and performance-focused frontend engineering.",
+    extendedDescription:
+      "Designed and developed Portfolio_v2 as a modern, premium personal portfolio website using vanilla HTML, CSS, and JavaScript with a performance-first and interaction-focused architecture. The website features a sophisticated glassmorphism-inspired interface, responsive layouts across desktop, tablet, and mobile devices, system-aware dark/light theme switching with localStorage persistence, an animated floating navigation system, dynamic project filtering, interactive project and certificate modals, smooth scrolling, animated backgrounds and particles, magnetic buttons, ripple interactions, responsive mobile navigation, and EmailJS-powered contact functionality. The frontend was engineered without relying on a heavy UI framework, keeping the experience lightweight while providing rich visual interactions, accessibility considerations, optimized asset loading, responsive image handling, and smooth UI transitions.",
+    image: "src/images/Portfolio_v2.webp",
+    techIcons: [
+      "fa-brands fa-html5",
+      "fa-brands fa-css3-alt",
+      "fa-brands fa-js",
+    ],
+    techTags: [
+      "HTML5",
+      "CSS3",
+      "JavaScript",
+      "Responsive Design",
+      "Glassmorphism UI",
+      "Animations",
+      "Performance Optimization",
+      "Accessibility",
+      "EmailJS",
+      "GitHub Pages",
+    ],
+    githubUrl: "https://github.com/Ravitejeshnagasarapu/Portfolio_v2",
+    challenges: [
+      "Advanced UI Engineering: Designed a premium glassmorphism-based interface with layered backgrounds, animated gradients, floating elements, responsive cards, interactive navigation, and consistent visual behavior across different screen sizes.",
+      "Responsive Design: Built a single frontend experience that adapts seamlessly across desktop, tablet, and mobile devices using responsive CSS layouts, flexible sizing, mobile-specific navigation, and breakpoint-based UI behavior.",
+      "Interactive Navigation System: Implemented a floating navigation bar with active-section detection, smooth scrolling, programmatic scroll handling, mobile navigation controls, scroll-based navbar transformations, and responsive interaction behavior.",
+      "Theme and Visual System: Implemented system-aware dark/light theme switching with localStorage persistence while maintaining consistent colors, contrast, component styling, animations, and visual hierarchy across both themes.",
+      "Performance Optimization: Focused on efficient rendering and frontend performance through optimized assets, controlled animations, deferred execution of non-critical interactions, responsive image handling, and techniques to reduce unnecessary rendering and layout work.",
+      "Interactive Experience: Developed reusable interaction systems including magnetic buttons, button ripple effects, animated particles, parallax effects, scroll-reveal animations, project filtering, certificate/project modals, and interactive UI feedback using vanilla JavaScript.",
+      "Accessibility: Implemented semantic HTML structure, ARIA labels, keyboard-friendly controls, focus management for modals and mobile navigation, accessible interactive elements, and appropriate visual contrast to improve usability.",
+      "Vanilla JavaScript Architecture: Built the complete interaction layer without relying on a frontend framework, organizing functionality into modular initialization functions for navigation, themes, animations, projects, certificates, contact functionality, and UI interactions.",
     ],
   },
 ];
@@ -4037,7 +4150,10 @@ function initProjectsSection() {
       img.src = thumbnailSrc;
       img.alt = project.title;
       img.className = "project-thumb-img";
-      img.loading = "eager";
+      img.width = 520; 
+      img.height = 237;
+      img.loading = "lazy";
+      img.decoding = "async";
       img.onload = function () {
         this.classList.add("is-loaded");
         if (this.parentElement) this.parentElement.classList.add("is-loaded");
@@ -4870,7 +4986,12 @@ function initContactSection() {
   const sendBtn = document.getElementById("contactSendBtn");
   const successMsg = document.getElementById("contactSuccessMsg");
   const successCloseBtn = document.getElementById("successCloseBtn");
+  const errorMsg = document.getElementById("contactErrorMsg");
+  const errorCloseBtn = document.getElementById("errorCloseBtn");
 
+  let successHideTimer;
+  let errorHideTimer;
+  let isSending = false;
   if (!form) return;
 
   const revealTargets = document.querySelectorAll(
@@ -4879,7 +5000,7 @@ function initContactSection() {
   const mainContainer = document.querySelector(".main-container");
   const scrollRoot =
     mainContainer &&
-    window.getComputedStyle(mainContainer).overflowY !== "visible"
+      window.getComputedStyle(mainContainer).overflowY !== "visible"
       ? mainContainer
       : null;
 
@@ -5011,12 +5132,35 @@ function initContactSection() {
 
   if (successCloseBtn) {
     successCloseBtn.addEventListener("click", () => {
-      if (successMsg) successMsg.style.display = "none";
+      clearTimeout(successHideTimer);
+
+      if (successMsg) {
+        successMsg.style.display = "none";
+      }
+    });
+  }
+
+  if (errorCloseBtn) {
+    errorCloseBtn.addEventListener("click", () => {
+      clearTimeout(errorHideTimer);
+
+      if (errorMsg) {
+        errorMsg.style.display = "none";
+      }
     });
   }
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
+    if (isSending) return;
+
+    if (successMsg) {
+      successMsg.style.display = "none";
+    }
+
+    if (errorMsg) {
+      errorMsg.style.display = "none";
+    }
 
     let isFormValid = true;
     inputs.forEach((input) => {
@@ -5033,35 +5177,84 @@ function initContactSection() {
       return;
     }
 
+    if (successMsg) {
+      successMsg.style.display = "none";
+    }
+
+    if (errorMsg) {
+      errorMsg.style.display = "none";
+    }
+
     if (sendBtn) {
+      isSending = true;
       sendBtn.disabled = true;
       const btnText = sendBtn.querySelector(".btn-text");
       const btnArrow = sendBtn.querySelector(".btn-arrow");
       const btnSpinner = sendBtn.querySelector(".btn-spinner");
 
-      if (btnText) btnText.textContent = "Sending...";
+      if (btnText) btnText.textContent = "SENDING...";
       if (btnArrow) btnArrow.style.display = "none";
       if (btnSpinner) btnSpinner.style.display = "inline-block";
 
-      setTimeout(() => {
-        sendBtn.disabled = false;
-        if (btnText) btnText.textContent = "SEND MESSAGE";
-        if (btnArrow) btnArrow.style.display = "inline-block";
-        if (btnSpinner) btnSpinner.style.display = "none";
+      emailjs
+        .sendForm("service_rli22xp", "template_xbzor5s", form)
+        .then(() => {
+          isSending = false;
+          sendBtn.disabled = false;
 
-        form.reset();
-        textareas.forEach((t) => {
-          t.style.height = "130px";
-          t.style.overflowY = "auto";
+          if (btnText) btnText.textContent = "SEND MESSAGE";
+          if (btnArrow) btnArrow.style.display = "inline-block";
+          if (btnSpinner) btnSpinner.style.display = "none";
+
+          form.reset();
+
+          textareas.forEach((t) => {
+            t.style.height = "130px";
+            t.style.overflowY = "auto";
+          });
+
+          form
+            .querySelectorAll(".form-group")
+            .forEach((g) => g.classList.remove("has-error"));
+
+          if (errorMsg) {
+            errorMsg.style.display = "none";
+          }
+
+          if (successMsg) {
+            successMsg.style.display = "flex";
+            successMsg.focus();
+            clearTimeout(successHideTimer);
+
+            successHideTimer = setTimeout(() => {
+              successMsg.style.display = "none";
+            }, 5000);
+          }
+        })
+        .catch((error) => {
+          isSending = false;
+          console.error("EmailJS Error:", error);
+
+          sendBtn.disabled = false;
+
+          if (btnText) btnText.textContent = "SEND MESSAGE";
+          if (btnArrow) btnArrow.style.display = "inline-block";
+          if (btnSpinner) btnSpinner.style.display = "none";
+
+          if (successMsg) {
+            successMsg.style.display = "none";
+          }
+
+          if (errorMsg) {
+            errorMsg.style.display = "flex";
+            errorMsg.focus();
+            clearTimeout(errorHideTimer);
+
+            errorHideTimer = setTimeout(() => {
+              errorMsg.style.display = "none";
+            }, 7000);
+          }
         });
-        form
-          .querySelectorAll(".form-group")
-          .forEach((g) => g.classList.remove("has-error"));
-
-        if (successMsg) {
-          successMsg.style.display = "flex";
-        }
-      }, 1200);
     }
   });
 }
@@ -5105,26 +5298,21 @@ function initScrollProgressBar() {
     let scrollHeight = 0;
     let clientHeight = 0;
 
-    if (
-      mainContainer &&
-      mainContainer.scrollHeight > mainContainer.clientHeight
-    ) {
+    if (mainContainer && mainContainer.scrollHeight > mainContainer.clientHeight) {
       scrollTop = mainContainer.scrollTop;
       scrollHeight = mainContainer.scrollHeight;
       clientHeight = mainContainer.clientHeight;
     } else {
       scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-      scrollHeight =
-        document.documentElement.scrollHeight ||
-        document.body.scrollHeight ||
-        0;
-      clientHeight =
-        window.innerHeight || document.documentElement.clientHeight || 0;
+      scrollHeight = document.documentElement.scrollHeight || document.body.scrollHeight || 0;
+      clientHeight = window.innerHeight || document.documentElement.clientHeight || 0;
     }
 
     const maxScroll = scrollHeight - clientHeight;
-    const percentage = maxScroll > 0 ? (scrollTop / maxScroll) * 100 : 0;
-    fillEl.style.height = `${Math.min(100, Math.max(0, percentage))}%`;
+    const percentage = maxScroll > 0 ? (scrollTop / maxScroll) : 0;
+    
+    // Use transform instead of height
+    fillEl.style.transform = `scaleY(${Math.min(1, Math.max(0, percentage))})`;
   }
 
   window.addEventListener("scroll", updateProgress, { passive: true });
