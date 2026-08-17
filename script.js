@@ -3193,7 +3193,7 @@ const projectsData = [
       "Java-based YouTube media downloader with yt-dlp and FFmpeg integration, download session management, live progress updates through Server-Sent Events, retry handling, cancellation, and a browser-based interface.",
     extendedDescription:
       "Built a Java-based media downloading application that orchestrates yt-dlp and FFmpeg through a structured backend pipeline. The system handles download requests, URL validation, metadata extraction, media configuration, external process execution, real-time progress parsing, cancellation, retry handling with exponential backoff, thumbnail caching, partial-file cleanup, and completion reporting. A browser-based frontend communicates with the Java HTTP server and receives live download events through Server-Sent Events.",
-    image: "src/images/vidforge.webp",
+    image: "src/images/vidForge.webp",
     techIcons: ["fa-brands fa-java", "fa-solid fa-server", "fa-solid fa-bolt"],
     techTags: [
       "Java",
