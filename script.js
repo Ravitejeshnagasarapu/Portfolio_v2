@@ -282,11 +282,11 @@ function handleResumeDownload(e) {
   if (e && e.preventDefault) e.preventDefault();
   const resumeDoc = {
     id: "resume-cv",
-    title: "Ravi Tejesh Nagasarapu - Resume / CV",
+    title: "Ravi Tejesh Nagasarapu - Resume",
     company: "Curriculum Vitae",
     date: "",
-    pdf: "src/Nagasarapu_Ravi_Tejesh_Backend_Resume.pdf",
-    fileName: "Nagasarapu_Ravi_Tejesh_Backend_Resume.pdf",
+    pdf: "src/RaviTejeshNagasarapu_Java_Backend_Resume.pdf",
+    fileName: "RaviTejeshNagasarapu_Java_Backend_Resume",
     isResume: true,
   };
   if (typeof openCertModal === "function") {
@@ -3448,7 +3448,7 @@ const projectsData = [
       "Multimodal medical image segmentation framework combining FLAIR MRI scans and radiology-style text using CLIP-based embeddings, cross-attention fusion, and a UNet-style segmentation decoder.",
     extendedDescription:
       "Developed a multimodal deep learning framework for brain tumor segmentation using the BraTS 2020 FLAIR MRI dataset and radiology-style textual descriptions. The architecture combines a ResNet-34 image encoder, CLIP ViT-B/32 text encoder, cross-attention-based image-text fusion, and a UNet-style decoder for pixel-wise tumor segmentation. The project also includes a Dice, BCE, and Focal hybrid loss, Grad-CAM explainability, t-SNE embedding analysis, cross-modal attention analysis, error-map visualization, ablation studies, and tumor-size-wise performance analysis. The model achieved a Dice score of 0.7768, IoU of 0.6937, precision of 0.8085, recall of 0.7870, and a best validation Dice score of 0.7949.",
-    image: "src/images/brain_tumor.webp",
+    image: "src/images/Project_Placeholder.svg",
     techIcons: [
       "fa-brands fa-python",
       "fa-solid fa-brain",
@@ -3555,7 +3555,7 @@ function initProjectModal() {
   const closeBtn = document.getElementById("projectModalCloseBtn");
 
   if (!modal) return;
-
+  modal.inert = true;
   if (closeBtn) {
     closeBtn.addEventListener("click", closeProjectModal);
   }
@@ -3706,6 +3706,8 @@ function getExperienceDateDisplay(exp) {
   };
 }
 
+let projectModalTrigger = null;
+
 function openItemDetailsModal(item, type = "project") {
   const modal = document.getElementById("projectModal");
   const badgeEl = document.getElementById("projectModalBadge");
@@ -3774,8 +3776,7 @@ function openItemDetailsModal(item, type = "project") {
         imageEl.style.opacity = "0";
         imageEl.style.transition = "opacity 0.35s ease";
 
-        const fallbackImg =
-          "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1000&auto=format&fit=crop";
+        const fallbackImg = "src/images/Project_Placeholder.svg";
         imageEl.onload = function () {
           mediaContainer.classList.remove("skeleton");
           imageEl.style.opacity = "1";
@@ -4048,12 +4049,19 @@ function openItemDetailsModal(item, type = "project") {
     }
   }
 
+  modal.inert = false;
   modal.classList.add("is-open");
   modal.setAttribute("aria-hidden", "false");
   document.body.style.overflow = "hidden";
 }
 
-function openProjectModal(project) {
+function openProjectModal(project, triggerElement = null) {
+  projectModalTrigger =
+    triggerElement ||
+    (document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null);
+
   openItemDetailsModal(project, "project");
 }
 
@@ -4065,9 +4073,25 @@ function closeProjectModal() {
   const modal = document.getElementById("projectModal");
   if (!modal) return;
 
+  if (modal.contains(document.activeElement)) {
+    document.activeElement.blur();
+  }
+
   modal.classList.remove("is-open");
   modal.setAttribute("aria-hidden", "true");
+  modal.inert = true;
+
   document.body.style.overflow = "";
+
+  if (
+    projectModalTrigger &&
+    document.contains(projectModalTrigger) &&
+    typeof projectModalTrigger.focus === "function"
+  ) {
+    projectModalTrigger.focus();
+  }
+
+  projectModalTrigger = null;
 }
 
 function initProjectsSection() {
@@ -4140,8 +4164,7 @@ function initProjectsSection() {
       const hasGithub = Boolean(cleanGithubUrl);
 
       const thumbnailSrc = project.image || `src/projects/${project.id}.jpg`;
-      const fallbackImg =
-        "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1000&auto=format&fit=crop";
+      const fallbackImg = "src/images/Project_Placeholder.svg";
 
       const thumbWrapper = document.createElement("div");
       thumbWrapper.className = "project-thumb-wrapper";
@@ -4150,7 +4173,7 @@ function initProjectsSection() {
       img.src = thumbnailSrc;
       img.alt = project.title;
       img.className = "project-thumb-img";
-      img.width = 520; 
+      img.width = 520;
       img.height = 237;
       img.loading = "lazy";
       img.decoding = "async";
@@ -4349,14 +4372,15 @@ function initProjectsSection() {
 
       card.addEventListener("click", (e) => {
         if (getClosestElement(e.target, ".project-github-btn")) return;
-        openProjectModal(project);
+        openProjectModal(project, card);
       });
 
       card.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           if (getClosestElement(e.target, ".project-github-btn")) return;
+
           e.preventDefault();
-          openProjectModal(project);
+          openProjectModal(project, card);
         }
       });
 
@@ -4533,7 +4557,7 @@ const experiencesData = [
       "Fault Tolerance: Implemented centralized exception handling for CUDA OOM, subprocess timeouts, unavailable runtimes, and other backend failures, returning standardized actionable error responses instead of exposing internal failures to users.",
     ],
 
-    certId: "CodeTutor_Intern - Ravi_Tejesh_Nagasarapu",
+    certId: "src/Certificates/CodeTutor_Intern - Ravi_Tejesh_Nagasarapu.pdf",
     githubUrl: "",
   },
 ];
@@ -5310,7 +5334,7 @@ function initScrollProgressBar() {
 
     const maxScroll = scrollHeight - clientHeight;
     const percentage = maxScroll > 0 ? (scrollTop / maxScroll) : 0;
-    
+
     // Use transform instead of height
     fillEl.style.transform = `scaleY(${Math.min(1, Math.max(0, percentage))})`;
   }

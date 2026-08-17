@@ -1,0 +1,500 @@
+<svg
+  width="1536"
+  height="1024"
+  viewBox="0 0 1536 1024"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <defs>
+
+    <!-- =========================
+         BACKGROUND
+    ========================== -->
+    <radialGradient id="bgGlow" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#351006"/>
+      <stop offset="28%" stop-color="#210903"/>
+      <stop offset="62%" stop-color="#100402"/>
+      <stop offset="100%" stop-color="#030101"/>
+    </radialGradient>
+
+    <radialGradient id="centerGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff5a0a" stop-opacity="0.28"/>
+      <stop offset="35%" stop-color="#ff4a00" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#ff3d00" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- =========================
+         ORANGE GRADIENT
+    ========================== -->
+    <linearGradient id="orange" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff8a32"/>
+      <stop offset="45%" stop-color="#ff6416"/>
+      <stop offset="100%" stop-color="#ff3d00"/>
+    </linearGradient>
+
+    <linearGradient id="orangeText" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff7a1a"/>
+      <stop offset="100%" stop-color="#ff4b08"/>
+    </linearGradient>
+
+    <!-- =========================
+         FOLDER
+    ========================== -->
+    <linearGradient id="folderFill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#160b08"/>
+      <stop offset="100%" stop-color="#080504"/>
+    </linearGradient>
+
+    <!-- =========================
+         GLOWS
+    ========================== -->
+    <filter id="orangeGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feColorMatrix
+        in="blur"
+        type="matrix"
+        values="
+          1 0 0 0 1
+          0 0.22 0 0 0.12
+          0 0 0.03 0 0
+          0 0 0 1 0"
+      />
+    </filter>
+
+    <filter id="softGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="30"/>
+    </filter>
+
+    <filter id="smallGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+
+    <!-- =========================
+         SHADOW
+    ========================== -->
+    <filter id="shadow" x="-50%" y="-100%" width="200%" height="300%">
+      <feGaussianBlur stdDeviation="15"/>
+    </filter>
+
+    <!-- =========================
+         CONTOUR CLIP
+    ========================== -->
+    <clipPath id="topClip">
+      <rect x="0" y="0" width="400" height="260"/>
+    </clipPath>
+
+    <clipPath id="bottomClip">
+      <rect x="1080" y="600" width="456" height="424"/>
+    </clipPath>
+
+  </defs>
+
+
+  <!-- =====================================================
+       BACKGROUND
+  ====================================================== -->
+
+  <rect
+    width="1536"
+    height="1024"
+    fill="#030101"
+  />
+
+  <rect
+    width="1536"
+    height="1024"
+    fill="url(#bgGlow)"
+  />
+
+  <!-- Center atmospheric glow -->
+  <ellipse
+    cx="768"
+    cy="480"
+    rx="540"
+    ry="390"
+    fill="url(#centerGlow)"
+    filter="url(#softGlow)"
+  />
+
+
+  <!-- =====================================================
+       TOP LEFT CONTOUR LINES
+  ====================================================== -->
+
+  <g
+    clip-path="url(#topClip)"
+    fill="none"
+    stroke="#b84b0b"
+    stroke-width="2"
+    opacity="0.65"
+  >
+
+    <path d="
+      M-80 108
+      C35 180 70 168 108 108
+      C145 50 142 -18 235 -52
+    "/>
+
+    <path d="
+      M-82 135
+      C24 202 78 198 120 134
+      C161 70 157 8 255 -42
+    "/>
+
+    <path d="
+      M-83 163
+      C15 226 88 227 132 160
+      C178 91 173 28 276 -32
+    "/>
+
+    <path d="
+      M-82 191
+      C8 250 98 254 145 187
+      C194 116 188 52 298 -22
+    "/>
+
+    <path d="
+      M-80 219
+      C2 272 108 282 158 214
+      C211 143 203 75 319 -10
+    "/>
+
+    <path d="
+      M-77 247
+      C-5 296 119 309 170 240
+      C226 167 218 99 340 4
+    "/>
+
+  </g>
+
+
+  <!-- =====================================================
+       BOTTOM RIGHT CONTOUR LINES
+  ====================================================== -->
+
+  <g
+    clip-path="url(#bottomClip)"
+    fill="none"
+    stroke="#b84b0b"
+    stroke-width="2"
+    opacity="0.65"
+  >
+
+    <path d="
+      M1050 1015
+      C1145 952 1224 940 1304 903
+      C1392 862 1380 760 1430 704
+      C1470 658 1528 648 1595 658
+    "/>
+
+    <path d="
+      M1070 1038
+      C1160 973 1245 963 1322 925
+      C1410 882 1400 780 1448 726
+      C1490 678 1542 673 1608 684
+    "/>
+
+    <path d="
+      M1090 1060
+      C1176 995 1266 985 1340 946
+      C1428 901 1420 802 1468 749
+      C1510 703 1560 699 1624 710
+    "/>
+
+    <path d="
+      M1110 1082
+      C1194 1018 1286 1008 1358 968
+      C1445 920 1440 824 1488 772
+      C1530 728 1580 726 1642 737
+    "/>
+
+    <path d="
+      M1130 1104
+      C1212 1042 1304 1032 1376 991
+      C1462 943 1460 846 1508 795
+      C1550 753 1600 752 1660 764
+    "/>
+
+  </g>
+
+
+  <!-- =====================================================
+       CENTRAL GLOW BEHIND FOLDER
+  ====================================================== -->
+
+  <ellipse
+    cx="768"
+    cy="425"
+    rx="280"
+    ry="235"
+    fill="#ff4b08"
+    opacity="0.12"
+    filter="url(#softGlow)"
+  />
+
+  <ellipse
+    cx="768"
+    cy="485"
+    rx="210"
+    ry="150"
+    fill="#ff5a0a"
+    opacity="0.09"
+    filter="url(#softGlow)"
+  />
+
+
+  <!-- =====================================================
+       FLOATING PARTICLES
+  ====================================================== -->
+
+  <g fill="#ff5b0a">
+
+    <circle cx="471" cy="454" r="11"/>
+
+    <circle
+      cx="541"
+      cy="419"
+      r="6"
+      opacity="0.9"
+    />
+
+    <circle
+      cx="498"
+      cy="336"
+      r="10"
+      opacity="0.65"
+    />
+
+    <rect
+      x="488"
+      y="327"
+      width="19"
+      height="19"
+      rx="2"
+      opacity="0.65"
+    />
+
+    <circle
+      cx="979"
+      cy="278"
+      r="10"
+    />
+
+    <circle
+      cx="1031"
+      cy="359"
+      r="7"
+      opacity="0.5"
+    />
+
+    <circle
+      cx="998"
+      cy="478"
+      r="8"
+      opacity="0.55"
+    />
+
+  </g>
+
+
+  <!-- particle glow -->
+
+  <g fill="#ff5a0a" opacity="0.65" filter="url(#smallGlow)">
+    <circle cx="471" cy="454" r="14"/>
+    <circle cx="979" cy="278" r="13"/>
+    <circle cx="498" cy="336" r="12"/>
+  </g>
+
+
+  <!-- =====================================================
+       FLOOR GLOW
+  ====================================================== -->
+
+  <ellipse
+    cx="768"
+    cy="590"
+    rx="260"
+    ry="30"
+    fill="#ff4b08"
+    opacity="0.20"
+    filter="url(#softGlow)"
+  />
+
+  <ellipse
+    cx="768"
+    cy="587"
+    rx="251"
+    ry="34"
+    fill="none"
+    stroke="#ff4d08"
+    stroke-width="2"
+    opacity="0.75"
+  />
+
+  <ellipse
+    cx="768"
+    cy="587"
+    rx="235"
+    ry="24"
+    fill="#ff4b08"
+    opacity="0.08"
+  />
+
+
+  <!-- =====================================================
+       FOLDER GLOW
+  ====================================================== -->
+
+  <path
+    d="
+      M595 270
+      Q595 270 610 270
+      L716 270
+      L766 329
+      L913 329
+      Q941 329 941 357
+      L941 546
+      Q941 577 910 577
+      L625 577
+      Q594 577 594 546
+      Z
+    "
+    fill="none"
+    stroke="#ff4b08"
+    stroke-width="18"
+    opacity="0.45"
+    filter="url(#orangeGlow)"
+  />
+
+
+  <!-- =====================================================
+       FOLDER BODY
+  ====================================================== -->
+
+  <path
+    d="
+      M595 270
+      Q595 270 610 270
+      L716 270
+      L766 329
+      L913 329
+      Q941 329 941 357
+      L941 546
+      Q941 577 910 577
+      L625 577
+      Q594 577 594 546
+      Z
+    "
+    fill="url(#folderFill)"
+    stroke="url(#orange)"
+    stroke-width="8"
+    stroke-linejoin="round"
+  />
+
+
+  <!-- Folder inner highlight -->
+
+  <path
+    d="
+      M604 282
+      L711 282
+      L759 338
+      L910 338
+    "
+    fill="none"
+    stroke="#ff9a48"
+    stroke-width="2"
+    opacity="0.35"
+  />
+
+
+  <!-- =====================================================
+       CODE BRACKETS
+  ====================================================== -->
+
+  <g
+    fill="none"
+    stroke="url(#orange)"
+    stroke-width="12"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+
+    <!-- Left bracket -->
+    <path d="
+      M747 408
+      L698 456
+      L747 501
+    "/>
+
+    <!-- Right bracket -->
+    <path d="
+      M789 408
+      L838 456
+      L789 501
+    "/>
+
+  </g>
+
+
+  <!-- Code glow -->
+
+  <g
+    fill="none"
+    stroke="#ff5108"
+    stroke-width="8"
+    stroke-linecap="round"
+    opacity="0.5"
+    filter="url(#smallGlow)"
+  >
+    <path d="M747 408 L698 456 L747 501"/>
+    <path d="M789 408 L838 456 L789 501"/>
+  </g>
+
+
+  <!-- =====================================================
+       TEXT
+  ====================================================== -->
+  <text
+    x="768"
+    y="710"
+    text-anchor="middle"
+    font-family="Inter, Arial, Helvetica, sans-serif"
+    font-size="64"
+    font-weight="700"
+    letter-spacing="-2"
+  >
+    <tspan fill="#f5f3f1">Preview </tspan>
+    <tspan fill="url(#orangeText)">coming soon</tspan>
+  </text>
+
+
+  <!-- =====================================================
+       BOTTOM DIVIDER
+  ====================================================== -->
+
+  <line
+    x1="632"
+    y1="768"
+    x2="738"
+    y2="768"
+    stroke="#ff5a0a"
+    stroke-width="2"
+  />
+
+  <circle
+    cx="768"
+    cy="768"
+    r="6"
+    fill="#ff5a0a"
+  />
+
+  <line
+    x1="798"
+    y1="768"
+    x2="904"
+    y2="768"
+    stroke="#ff5a0a"
+    stroke-width="2"
+  />
+
+</svg>

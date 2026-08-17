@@ -3676,6 +3676,18 @@ html[data-theme="dark"] .theme-toggle-rays {
   color: #4ade80;
 }
 
+[data-theme="light"] .status-pill.completed {
+  background: rgba(22, 163, 74, 0.12);
+  border-color: rgba(22, 163, 74, 0.35);
+  color: #15803d;
+}
+
+[data-theme="light"] .status-pill:not(.completed) {
+  background: rgba(0, 0, 0, 0.06);
+  border-color: rgba(0, 0, 0, 0.15);
+  color: #5f4032;
+}
+
 .coursework-box {
   margin-top: 14px;
   padding-top: 14px;
